@@ -1,0 +1,56 @@
+.acessibilidade-widget { position: fixed; z-index: 40; bottom: 22px; left: 22px; font-family: inherit; }
+.acessibilidade-abrir { display: inline-flex; min-height: 48px; align-items: center; gap: 9px; padding: 6px 16px 6px 7px; border: 1px solid #e4e2ed; border-radius: 28px; background: #fff; color: #484582; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; box-shadow: 0 10px 28px #25244a20; cursor: pointer; transition: transform .16s, box-shadow .16s; }
+.acessibilidade-abrir:hover { transform: translateY(-1px); box-shadow: 0 12px 30px #25244a2b; }
+.acessibilidade-icone { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 50%; background: var(--roxo); color: #fff; }
+.acessibilidade-icone svg { width: 22px; height: 22px; }
+.acessibilidade-painel[hidden] { display: none; }
+.acessibilidade-painel { position: absolute; bottom: 60px; left: 0; display: flex; width: min(340px, calc(100vw - 32px)); max-height: min(590px, calc(100vh - 110px)); flex-direction: column; overflow: auto; border: 1px solid #e6e5ef; border-radius: 17px; background: #fff; box-shadow: 0 22px 65px #29273b30; }
+.acessibilidade-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 13px 18px; background: #f5f4fb; border-bottom: 1px solid #e7e6ef; }
+.acessibilidade-cabecalho h2 { margin: 0; color: #484582; font-size: 16px; }
+.acessibilidade-cabecalho p { margin: 4px 0 0; color: #616271; font-size: 12px; line-height: 1.4; }
+.acessibilidade-fechar { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #484582; font-size: 23px; line-height: 1; cursor: pointer; }
+.acessibilidade-fechar:hover { background: #e9e7f6; }
+.acessibilidade-conteudo { display: grid; gap: 10px; padding: 14px; }
+.acessibilidade-grupo { padding: 12px; border: 1px solid #e8e7ef; border-radius: 12px; background: #fff; }
+.acessibilidade-grupo-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; color: #34333f; font-size: 13px; font-weight: 700; }
+.acessibilidade-zoom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.acessibilidade-zoom output { color: #484582; font-size: 13px; font-weight: 700; }
+.acessibilidade-botoes-zoom { display: flex; gap: 7px; }
+.acessibilidade-botoes-zoom button { min-width: 46px; min-height: 38px; padding: 0 10px; border: 1px solid #d8d6e8; border-radius: 9px; background: #fff; color: #484582; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.acessibilidade-botoes-zoom button:hover:not(:disabled) { border-color: #5b57a6; background: #f0effa; }
+.acessibilidade-botoes-zoom button:disabled { opacity: .48; cursor: not-allowed; }
+.acessibilidade-alternancia { display: grid; gap: 7px; }
+.acessibilidade-alternancia button { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #e5e4ed; border-radius: 9px; background: #fff; color: #353440; font-family: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+.acessibilidade-alternancia button:hover { border-color: #aaa7d1; background: #faf9ff; }
+.acessibilidade-alternancia button[aria-pressed="true"] { border-color: #208b55; background: #eef8f2; color: #17613c; }
+.acessibilidade-estado { flex: none; color: #676876; font-size: 11px; font-weight: 600; }
+.acessibilidade-alternancia button[aria-pressed="true"] .acessibilidade-estado { color: #17613c; }
+.acessibilidade-restaurar { min-height: 40px; padding: 8px 12px; border: 1px solid #d8d6e8; border-radius: 9px; background: #fff; color: #484582; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.acessibilidade-restaurar:hover { background: #f0effa; }
+.acessibilidade-status { min-height: 16px; margin: 0; color: #5e606b; font-size: 11px; line-height: 1.45; }
+
+html.acessibilidade-contraste {
+  --roxo: #34316d;
+  --roxo-escuro: #25234f;
+  --roxo-claro: #e6e5f4;
+  --verde: #17643d;
+  --verde-escuro: #104c2d;
+  --texto-suave: #3e404a;
+  --suave: #3e404a;
+  --borda: #666873;
+}
+html.acessibilidade-contraste body { color: #171717; background-color: #fff; }
+html.acessibilidade-contraste :focus-visible { outline-color: #151515; }
+html.acessibilidade-contraste :is(input, select, textarea, .busca-cartao, .cartao-profissional, .cartao-etapa, .cartao-acesso, .cartao-admin, .cartao-painel) { border-color: #62636b; }
+html.acessibilidade-links a { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px; }
+html.acessibilidade-movimento-reduzido,
+html.acessibilidade-movimento-reduzido * ,
+html.acessibilidade-movimento-reduzido *::before,
+html.acessibilidade-movimento-reduzido *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+
+@media (max-width: 720px) {
+  .acessibilidade-widget { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 14px; }
+  .acessibilidade-abrir { width: 48px; height: 48px; justify-content: center; padding: 6px; }
+  .acessibilidade-rotulo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .acessibilidade-painel { bottom: 58px; left: -2px; width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 92px - env(safe-area-inset-bottom, 0px)); }
+}

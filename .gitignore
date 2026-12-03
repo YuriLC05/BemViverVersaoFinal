@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.tmp
+coverage/
+dados/db.json
+.vscode/
+playwright-report/
+test-results/
+resultado-testes*.txt
+
+# Playwright
+e2e/resultados/
+e2e/relatorio/
