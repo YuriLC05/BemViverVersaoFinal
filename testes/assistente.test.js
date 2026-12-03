@@ -399,7 +399,10 @@ describe('assistente de saúde', () => {
 
     test('a chave do Gemini e o endereço do provedor nunca aparecem em scripts/ nem em paginas/', () => {
       for (const pasta of ['scripts', 'paginas']) {
-        for (const arquivo of fs.readdirSync(path.join(RAIZ, pasta))) {
+        const arquivos = fs.readdirSync(path.join(RAIZ, pasta), { withFileTypes: true })
+          .filter((entrada) => entrada.isFile())
+        for (const entrada of arquivos) {
+          const arquivo = entrada.name
           const conteudo = ler(pasta, arquivo)
           expect({ arquivo, vazou: /GEMINI_API_KEY|generativelanguage\.googleapis\.com|x-goog-api-key/i.test(conteudo) })
             .toEqual({ arquivo, vazou: false })

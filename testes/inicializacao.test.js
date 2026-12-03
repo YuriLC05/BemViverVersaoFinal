@@ -34,14 +34,22 @@ describe('Configuração inválida impede a inicialização (falha rápida)', ()
     expect(saida).toMatch(mensagem)
   })
 
-  test('db.json corrompido (JSON inválido) ou ausente derruba a inicialização', async () => {
+  test('db.json corrompido (JSON inválido) impede a inicialização', async () => {
     const corrompido = await executarAteEncerrar({ textoDoBanco: '{ isto nao eh json' })
     expect(corrompido.codigo).not.toBe(0)
     expect(corrompido.codigo).not.toBeNull()
+  })
 
-    const ausente = await executarAteEncerrar({ banco: null })
-    expect(ausente.codigo).not.toBe(0)
-    expect(ausente.codigo).not.toBeNull()
+  test('db.json ausente é criado com o catálogo de demonstração', async () => {
+    const servidor = await iniciarServidor({ bancoAusente: true })
+    try {
+      const banco = await servidor.lerBanco()
+      expect(banco.profissionais.length).toBeGreaterThan(0)
+      expect(banco.agendamentos).toEqual([])
+      expect(banco.usuarios).toEqual([])
+    } finally {
+      await servidor.parar()
+    }
   })
 })
 

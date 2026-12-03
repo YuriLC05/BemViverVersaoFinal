@@ -321,11 +321,7 @@ describe('Painel do profissional — fuso horário do servidor', () => {
     }
   })
 
-  // DEFEITO CONHECIDO (RELATORIO-TESTES.md, D-4): a validação da data compara
-  // `new Date('AAAA-MM-DDT00:00:00').toISOString().slice(0, 10)` com a data enviada. Em servidores
-  // com fuso à frente de UTC (ex.: Asia/Tokyo) a meia-noite local cai no dia anterior em UTC e
-  // TODA data válida é rejeitada. No Render (UTC) e no Brasil (UTC-3) não ocorre.
-  test.failing('DEFEITO CONHECIDO: em fuso UTC+9 (Asia/Tokyo) uma data válida deveria ser aceita', async () => {
+  test('em fuso UTC+9 (Asia/Tokyo) uma data válida é aceita', async () => {
     const servidor = await iniciarServidor({ env: { TZ: 'Asia/Tokyo' } })
     try {
       const resposta = await servidor.api.post('/api/medico/profissionais/prof-t-001/horarios', horario(), { token: TOKENS.medico1 })

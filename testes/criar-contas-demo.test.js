@@ -2,12 +2,12 @@
  * scripts/criar-contas-demo.js executado de verdade, dentro de uma cópia isolada do projeto.
  *
  * O script grava em `../dados/db.json` relativo à PRÓPRIA localização. Por isso ele é copiado
- * para uma pasta temporária (com um db.json de teste e um link para node_modules) e executado
+ * para uma pasta temporária (com um db.json de teste e a cópia da dependência bcryptjs) e executado
  * ali. O db.json real do projeto nunca é tocado — e isso é conferido por hash no fim.
  */
 const { spawn } = require('node:child_process')
 const { createHash } = require('node:crypto')
-const { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } = require('node:fs/promises')
+const { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } = require('node:fs/promises')
 const { readFileSync } = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
@@ -46,7 +46,9 @@ async function criarSandbox(banco) {
   await mkdir(path.join(diretorio, 'dados'))
   await copyFile(SCRIPT_REAL, path.join(diretorio, 'scripts', 'criar-contas-demo.js'))
   await writeFile(path.join(diretorio, 'package.json'), '{ "type": "module" }')
-  await symlink(path.join(RAIZ, 'node_modules'), path.join(diretorio, 'node_modules'), 'dir')
+  const dependencias = path.join(diretorio, 'node_modules')
+  await mkdir(dependencias)
+  await cp(path.join(RAIZ, 'node_modules', 'bcryptjs'), path.join(dependencias, 'bcryptjs'), { recursive: true })
   const caminhoBanco = path.join(diretorio, 'dados', 'db.json')
   await writeFile(caminhoBanco, JSON.stringify(banco, null, 2))
   return { diretorio, caminhoBanco, lerBanco: async () => JSON.parse(await readFile(caminhoBanco, 'utf8')) }

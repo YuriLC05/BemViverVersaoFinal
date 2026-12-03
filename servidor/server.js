@@ -60,6 +60,12 @@ function dataEmDias(diasAdiante) {
   return `${ano}-${mes}-${dia}`
 }
 
+function dataCalendarioValida(data) {
+  if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return false
+  const dataUTC = new Date(`${data}T00:00:00Z`)
+  return !Number.isNaN(dataUTC.getTime()) && dataUTC.toISOString().slice(0, 10) === data
+}
+
 function criarHorarios(deslocamento = 0, modalidade = 'Presencial') {
   const datas = [1 + deslocamento, 2 + deslocamento, 4 + deslocamento]
   const horas = ['09:00', '11:30', '14:00']
@@ -692,8 +698,9 @@ aplicativo.patch('/api/admin/solicitacoes-profissionais/:solicitacaoId', exigirP
   if (
     !['aprovado', 'rejeitado'].includes(decisao)
     || (observacao !== undefined && (typeof observacao !== 'string' || observacao.length > 500))
+    || (decisao === 'rejeitado' && (typeof observacao !== 'string' || !observacao.trim()))
   ) {
-    resposta.status(400).json({ erro: 'Escolha aprovar ou rejeitar e limite a observação a 500 caracteres.' })
+    resposta.status(400).json({ erro: 'Escolha aprovar ou rejeitar, informe um motivo ao rejeitar e limite a observação a 500 caracteres.' })
     return
   }
 
@@ -858,10 +865,7 @@ aplicativo.post('/api/medico/profissionais/:profissionalId/horarios', exigirPape
   const { data, hora, modalidade } = requisicao.body || {}
   const horarioValido = typeof hora === 'string'
     && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora)
-  const dataValida = typeof data === 'string'
-    && /^\d{4}-\d{2}-\d{2}$/.test(data)
-    && !Number.isNaN(Date.parse(`${data}T00:00:00`))
-    && new Date(`${data}T00:00:00`).toISOString().slice(0, 10) === data
+  const dataValida = dataCalendarioValida(data)
 
   if (!dataValida || !horarioValido || !['Presencial', 'Teleconsulta'].includes(modalidade)) {
     resposta.status(400).json({ erro: 'Informe uma data válida, um horário e uma modalidade de atendimento.' })
@@ -968,10 +972,9 @@ aplicativo.post('/api/agendamentos', async (requisicao, resposta, proximo) => {
 
   if (
     typeof profissionalId !== 'string'
-    || typeof data !== 'string'
-    || !/^\d{4}-\d{2}-\d{2}$/.test(data)
+    || !dataCalendarioValida(data)
     || typeof hora !== 'string'
-    || !/^\d{2}:\d{2}$/.test(hora)
+    || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)
     || !['Presencial', 'Teleconsulta'].includes(modalidade)
     || typeof nome !== 'string'
     || nome.trim().length < 3
@@ -982,6 +985,11 @@ aplicativo.post('/api/agendamentos', async (requisicao, resposta, proximo) => {
     || telefoneNormalizado.length > 13
   ) {
     resposta.status(400).json({ erro: 'Confira nome, e-mail, telefone e horário selecionado.' })
+    return
+  }
+
+  if (new Date(`${data}T${hora}:00`) <= new Date()) {
+    resposta.status(400).json({ erro: 'Escolha uma data e um horário futuros.' })
     return
   }
 

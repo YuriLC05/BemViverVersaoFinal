@@ -221,10 +221,16 @@ function cliente(url) {
  * @param {string} [opcoes.caminhoBanco] reutiliza um banco existente (reinício do servidor)
  * @param {object} [opcoes.env] variáveis de ambiente adicionais
  */
-async function iniciarServidor({ banco, caminhoBanco: bancoExistente, diretorio: diretorioExistente, env = {} } = {}) {
+async function iniciarServidor({
+  banco,
+  bancoAusente = false,
+  caminhoBanco: bancoExistente,
+  diretorio: diretorioExistente,
+  env = {},
+} = {}) {
   const diretorio = diretorioExistente || await mkdtemp(path.join(os.tmpdir(), 'bemviver-teste-'))
   const caminhoBanco = bancoExistente || path.join(diretorio, 'db.json')
-  if (!bancoExistente) {
+  if (!bancoExistente && !bancoAusente) {
     await writeFile(caminhoBanco, JSON.stringify(banco || criarBancoDeTeste(), null, 2))
   }
 

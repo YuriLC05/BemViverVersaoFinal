@@ -174,14 +174,12 @@ describe('POST /api/agendamentos', () => {
       await servidor.alterarBanco((b) => { b.agendamentos = b.agendamentos.filter((i) => i.id !== 'ag-fantasma') }) // remove o dado artificial
     })
 
-    // DEFEITO CONHECIDO (RELATORIO-TESTES.md, D-2): a API só confere se o horário existe na lista
-    // do profissional, não se ele está no futuro. Horários vencidos continuam gravados no banco
-    // (a busca os esconde), então uma chamada direta à API consegue agendar no passado.
-    // `test.failing` passa enquanto o defeito existir e falha quando for corrigido.
-    test.failing('DEFEITO CONHECIDO: não deve permitir agendar um horário que já passou', async () => {
+    test('não permite agendar um horário que já passou, mesmo se ainda estiver na agenda', async () => {
       const resposta = await api.post('/api/agendamentos', corpo(-2, '08:00'))
-      expect(resposta.status).toBeGreaterThanOrEqual(400)
-      expect(resposta.status).toBeLessThan(500)
+      expect(resposta.status).toBe(400)
+      expect(resposta.body.erro).toMatch(/futuros/)
+      const agendamentos = (await servidor.lerBanco()).agendamentos
+      expect(agendamentos.some((item) => item.data === dataEmDias(-2) && item.hora === '08:00')).toBe(false)
     })
   })
 

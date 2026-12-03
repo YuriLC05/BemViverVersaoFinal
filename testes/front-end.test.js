@@ -15,7 +15,7 @@ const { RAIZ } = require('./ajudantes/servidor-de-teste')
 
 const ler = (...partes) => fs.readFileSync(path.join(RAIZ, ...partes), 'utf8')
 const paginas = fs.readdirSync(path.join(RAIZ, 'paginas')).filter((arquivo) => arquivo.endsWith('.html'))
-const scriptsDoNavegador = ['acesso.js', 'app.js', 'assistente.js', 'painel-admin.js', 'painel-medico.js']
+const scriptsDoNavegador = ['acessibilidade.js', 'acesso.js', 'app.js', 'assistente.js', 'painel-admin.js', 'painel-medico.js']
 
 /** { 'acesso.js': ['acesso.html', 'cadastro-profissional.html'], ... } a partir das tags <script>. */
 function paginasPorScript() {
@@ -57,7 +57,9 @@ describe('contrato HTML ↔ JavaScript', () => {
     ])
     expect(usados.size).toBeGreaterThan(0)
 
-    const html = mapa[script].map((pagina) => ler('paginas', pagina)).join('\n')
+    const fontesMarkup = mapa[script].map((pagina) => ler('paginas', pagina))
+    if (script === 'acessibilidade.js') fontesMarkup.push(codigo)
+    const html = fontesMarkup.join('\n')
     const ausentes = [...usados].filter((id) => !new RegExp(`\\sid="${id}"`).test(html))
     expect(ausentes).toEqual([])
   })
@@ -108,6 +110,13 @@ describe('contrato front-end ↔ API', () => {
 })
 
 describe('segurança e qualidade básica do front-end', () => {
+  test('o widget de acessibilidade injeta apenas marcação estática', () => {
+    const codigo = ler('scripts', 'acessibilidade.js')
+    const markup = codigo.match(/widget\.innerHTML = `([\s\S]*?)`/)
+    expect(markup).not.toBeNull()
+    expect(markup[1]).not.toMatch(/\$\{/)
+  })
+
   test('nenhum script usa eval, new Function ou document.write', () => {
     for (const script of scriptsDoNavegador) {
       expect(ler('scripts', script)).not.toMatch(/\beval\s*\(|new Function\s*\(|document\.write\s*\(/)
@@ -119,6 +128,7 @@ describe('segurança e qualidade básica do front-end', () => {
     for (const script of scriptsDoNavegador) {
       ler('scripts', script).split('\n').forEach((texto, indice) => {
         if (!/innerHTML|insertAdjacentHTML|outerHTML/.test(texto)) return
+        if (script === 'acessibilidade.js' && /widget\.innerHTML = `/.test(texto)) return
         if (!/innerHTML\s*=\s*textoOriginal\b|textoOriginal\s*=\s*\w+\.innerHTML/.test(texto)) violacoes.push(`${script}:${indice + 1}`)
       })
     }

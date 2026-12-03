@@ -59,7 +59,7 @@ Esta autenticação é uma etapa de desenvolvimento, não uma certificação de 
    npm run api
    ```
 
-   A API estará em `http://localhost:3000`. Na primeira inicialização, o servidor cria `dados/db.json` se ele não existir, popula os profissionais de demonstração e prepara as listas de contas/sessões. Em bancos de versões anteriores, adiciona uma única vez os novos perfis fictícios do catálogo, preservando os registros que já existiam. A lista `dados/municipios.json` é usada para sugerir cidade e UF no filtro.
+   A API estará em `http://localhost:3000`. Na primeira inicialização, o servidor cria `dados/db.json` se ele não existir, popula os profissionais de demonstração e prepara as listas de contas/sessões. Em bancos de versões anteriores, adiciona uma única vez os novos perfis fictícios do catálogo, preservando os registros que já existiam. Em container Docker, o entrypoint prepara o diretório de `DB_FILE` e o servidor inicializa o banco ausente sem depender de um `dados/db.json` incluído na imagem. A lista `dados/municipios.json` é usada para sugerir cidade e UF no filtro.
 
 4. Em outro terminal, abra `paginas/index.html` com a extensão **Live Server**. O navegador normalmente usará uma URL como `http://127.0.0.1:5500/paginas/`.
 5. Para habilitar a primeira conta administrativa local, copie `.env.example` para `.env`, defina `ADMIN_EMAIL` e uma `ADMIN_PASSWORD` com pelo menos 12 caracteres e reinicie a API. A conta é criada uma única vez; a senha não é escrita em `dados/db.json`. Mantenha `.env` privado e nunca o envie ao Git.
@@ -143,8 +143,8 @@ O arquivo `render.yaml` configura um único serviço Node.js para servir a API e
 | `POST` | `/api/assistente` | Assistente de saúde (Gemini). Corpo: `{ mensagem, historico? }`; devolve `resposta`, `especialidades`, `urgencia` e `aviso`. |
 | `GET` | `/api/profissionais` | Lista perfis, inclusive sem horários futuros; nesses casos, `horarios` vem vazio. Aceita `especialidade`, `cidade` e `modalidade` como filtros. |
 | `GET` | `/api/admin/painel` | Retorna indicadores, profissionais, solicitações e agendamentos; exige papel administrativo. |
-| `PATCH` | `/api/admin/solicitacoes-profissionais/:id` | Aprova ou rejeita solicitação pendente; exige papel administrativo. |
-| `POST` | `/api/agendamentos` | Confirma a reserva na agenda demonstrativa, impede conflitos e remove o horário da disponibilidade. |
+| `PATCH` | `/api/admin/solicitacoes-profissionais/:id` | Aprova ou rejeita solicitação pendente; exige papel administrativo e motivo para rejeição. |
+| `POST` | `/api/agendamentos` | Confirma reservas futuras na agenda demonstrativa, impede conflitos e remove o horário da disponibilidade. |
 | `GET` | `/api/medico/perfil` | Retorna o perfil associado à conta profissional aprovada. |
 | `GET` | `/api/medico/profissionais/:id/agenda` | Retorna a agenda do próprio profissional autenticado. |
 | `POST` | `/api/medico/profissionais/:id/horarios` | Adiciona horário futuro à própria disponibilidade. |

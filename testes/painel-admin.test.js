@@ -195,6 +195,9 @@ describe('API administrativa — análise de solicitações', () => {
     ['decisão com tipo errado', { decisao: 123 }],
     ['observação com mais de 500 caracteres', { decisao: 'rejeitado', observacao: 'x'.repeat(501) }],
     ['observação com tipo errado', { decisao: 'rejeitado', observacao: 42 }],
+    ['rejeição sem observação', { decisao: 'rejeitado' }],
+    ['rejeição com observação vazia', { decisao: 'rejeitado', observacao: '' }],
+    ['rejeição com observação só de espaços', { decisao: 'rejeitado', observacao: '   ' }],
   ])('rejeita com 400: %s (a solicitação continua pendente)', async (_descricao, corpo) => {
     const resposta = await decidir('sol-c', corpo)
     expect(resposta.status).toBe(400)
@@ -208,13 +211,6 @@ describe('API administrativa — análise de solicitações', () => {
     expect((await solicitacao('sol-c')).observacaoAdmin).toHaveLength(500)
   })
 
-  // DEFEITO CONHECIDO (RELATORIO-TESTES.md, D-3): o README diz que "a rejeição exige um motivo",
-  // mas essa regra só existe no navegador (painel-admin.js). O servidor aceita rejeitar sem motivo
-  // via chamada direta à API. `test.failing` passa enquanto o defeito existir e falha quando for corrigido.
-  test.failing('DEFEITO CONHECIDO: o servidor deveria exigir motivo ao rejeitar', async () => {
-    const resposta = await decidir('sol-e', { decisao: 'rejeitado' })
-    expect(resposta.status).toBe(400)
-  })
 })
 
 describe('API administrativa — concorrência na análise', () => {
